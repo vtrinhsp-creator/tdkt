@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hệ thống Quản lý Thi đua, Đánh giá, Minh chứng & Điều hành (v3) - Trường THPT Gia Viễn B</title>
+<title>Hệ thống Quản lý Thi đua, Đánh giá, Minh chứng & Nhiệm vụ Môn học/Văn phòng (v5) - Trường THPT Gia Viễn B</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -206,6 +206,23 @@ tbody tr:hover { background: #f8fafc; }
 .toast-warn { background: #d97706; }
 .toast-info { background: #1e3a8a; }
 
+/* Task Preset Catalog (Subjects & Office Roles) */
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
+.preset-chip {
+  text-align: left; padding: 9px 11px; border-radius: 9px;
+  border: 1.5px solid var(--border); background: #fff; color: var(--text);
+  transition: 0.15s; display: flex; flex-direction: column; gap: 2px;
+}
+.preset-chip:hover { border-color: var(--primary); background: var(--primary-light); }
+.preset-chip.selected { border-color: var(--primary); background: #dbeafe; box-shadow: 0 0 0 2px rgba(30,58,138,0.16); }
+.preset-chip.suggested { border-style: dashed; border-color: var(--accent); }
+.preset-chip.selected.suggested { border-style: solid; border-color: var(--primary); }
+.axis-pill-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--border-light); font-size: 12px; }
+.axis-pill { padding: 3px 8px; border-radius: 6px; font-weight: 700; background: #e2e8f0; color: #334155; }
+.axis-pill.ok { background: #d1fae5; color: #065f46; }
+.axis-pill.over { background: #fee2e2; color: #991b1b; }
+.axis-pill.under { background: #fef3c7; color: #92400e; }
+
 /* Role Management & Announcements UI */
 .nav-item.nav-admin { border: 1px solid #bfdbfe; background: #eff6ff; color: var(--primary); }
 .nav-item.nav-admin.active { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -398,7 +415,10 @@ tbody tr:hover { background: #f8fafc; }
       <div id="login-error" class="alert alert-danger mb-3 hidden text-xs font-semibold"></div>
       <button type="submit" class="btn btn-primary w-full" style="padding:10px;">Đăng nhập hệ thống</button>
     </form>
-    <div class="mt-3 text-center">
+    <div class="mt-3 grid gap-2">
+      <button type="button" onclick="fillLogin('gvb@gmail.com')" class="btn btn-warn w-full text-xs">
+        Điền nhanh TK Hiệu trưởng Trần Văn Kiên (gvb@gmail.com)
+      </button>
       <button type="button" onclick="openQuickLoginModal()" class="btn btn-outline w-full text-xs">
         Danh sách tài khoản đăng nhập nhanh (73 CBGVNV + 2 Cấp Sở)
       </button>
@@ -617,6 +637,272 @@ const SCHOOL_EVIDENCE_CATS = [
   { code:'TR05', group:'B. Nhiệm vụ trọng tâm', name:'Đổi mới sáng tạo, chuyển đổi số và khắc phục tồn tại, hạn chế', hint:'Kế hoạch CĐS, học bạ số, báo cáo khắc phục sau kiểm tra/thanh tra' }
 ];
 
+
+const TASK_PRESET_GROUPS = {
+  SUBJECT: 'Môn học & Hoạt động GD (THPT)',
+  OFFICE:  'Văn thư — Thủ quỹ — Kế toán',
+  EXTRA:   'Kiêm nhiệm bổ sung'
+};
+
+function makeSubjectTasks(code, label, t1a, t1b, t2, t3, t4, t5, t6) {
+  return [
+    { axis:'T1', code:`${code}.T1.1`, name:t1a[0], product:t1a[1], max:15 },
+    { axis:'T1', code:`${code}.T1.2`, name:t1b[0], product:t1b[1], max:10 },
+    { axis:'T2', code:`${code}.T2.1`, name:t2[0],  product:t2[1],  max:10 },
+    { axis:'T3', code:`${code}.T3.1`, name:t3[0],  product:t3[1],  max:10 },
+    { axis:'T4', code:`${code}.T4.1`, name:t4[0],  product:t4[1],  max:10 },
+    { axis:'T5', code:`${code}.T5.1`, name:t5[0],  product:t5[1],  max:8  },
+    { axis:'T6', code:`${code}.T6.1`, name:t6[0],  product:t6[1],  max:7  }
+  ];
+}
+
+const TASK_PRESET_CATALOG = [
+  // === 14 MÔN HỌC & HOẠT ĐỘNG GD THPT ===
+  {
+    id:'SUB_TOAN', code:'TOAN', name:'Toán học', group:'SUBJECT', dept:'Toán - Tin', jobCode:'CMNV 01/GD-THPT', vtvlGroup:'GV',
+    desc:'Giảng dạy Toán THPT, chuyên đề, ôn thi & bồi dưỡng HSG',
+    tasks: makeSubjectTasks('TOAN', 'Toán học',
+      ['Giảng dạy môn Toán và chuyên đề học tập theo TKB, đúng CT GDPT 2018', 'Đủ số tiết thực dạy trên sổ đầu bài điện tử; bài giảng bảo đảm chuẩn kiến thức'],
+      ['Xây dựng KHBD (giáo án) Toán và hệ thống bài tập phân hóa theo đối tượng học sinh', 'Bộ KHBD, phiếu học tập và ngân hàng câu hỏi Toán theo từng chương'],
+      ['Lập kế hoạch dạy học cá nhân; xây dựng ma trận, đề kiểm tra, chấm chữa và nhập điểm môn Toán', 'KH dạy học cá nhân; ma trận, đề, đáp án và sổ điểm điện tử đúng tiến độ'],
+      ['Phụ đạo học sinh chưa đạt yêu cầu, ôn tập tốt nghiệp THPT hoặc bồi dưỡng HSG Toán', 'Danh sách học sinh hỗ trợ, lịch dạy tăng cường và kết quả tiến bộ qua khảo sát'],
+      ['Tham gia SHCM nghiên cứu bài học, dự giờ, bồi dưỡng thường xuyên và khai thác thiết bị dạy Toán', 'Biên bản SHCM, phiếu dự giờ, chứng nhận bồi dưỡng và sản phẩm vận dụng'],
+      ['Ứng dụng CNTT, phần mềm Toán học (GeoGebra, LaTeX, trắc nghiệm số) và viết sáng kiến kinh nghiệm', 'Học liệu số, bài giảng tương tác, đề thi trực tuyến hoặc SKKN được công nhận'],
+      ['Tham gia coi/chấm thi, hội đồng chuyên môn, kiểm tra nội bộ và báo cáo định kỳ', 'Biên bản coi/chấm thi, báo cáo chất lượng bộ môn đúng hạn']
+    )
+  },
+  {
+    id:'SUB_TIN', code:'TIN', name:'Tin học', group:'SUBJECT', dept:'Toán - Tin', jobCode:'CMNV 01/GD-THPT', vtvlGroup:'GV',
+    desc:'Giảng dạy Tin học, thực hành phòng máy, lập trình & CĐS',
+    tasks: makeSubjectTasks('TIN', 'Tin học',
+      ['Giảng dạy môn Tin học (định hướng CS/ICT) và chuyên đề học tập theo phân công', 'Đủ số tiết lý thuyết & thực hành theo TKB; sổ đầu bài điện tử đầy đủ'],
+      ['Thiết kế KHBD, bài thực hành lập trình/CSDL và quản lý vận hành an toàn phòng máy tính', 'Bộ KHBD, bộ bài lab thực hành, sổ theo dõi sử dụng phòng máy'],
+      ['Xây dựng kế hoạch môn học, đề kiểm tra lý thuyết/thực hành và đánh giá năng lực số của HS', 'KH cá nhân, ma trận/đề kiểm tra trên máy, bảng điểm phân tích kết quả'],
+      ['Hỗ trợ HS yếu kỹ năng số, bồi dưỡng đội tuyển Tin học trẻ/HSG Tin học & ôn tập lớp 12', 'Lịch bồi dưỡng, sản phẩm lập trình/bài thi HSG, kết quả khảo sát tiến bộ'],
+      ['Tham gia SHCM, bồi dưỡng công nghệ mới và hỗ trợ bảo trì thiết bị, hạ tầng CNTT dạy học', 'Biên bản SHCM, nhật ký hỗ trợ kỹ thuật/phòng máy, tài liệu chia sẻ tổ'],
+      ['Phát triển học liệu số, ngân hàng câu hỏi LMS, ứng dụng AI/công cụ số hỗ trợ chuyển đổi số trường', 'Học liệu/công cụ số hóa, khóa học trực tuyến hoặc sáng kiến CĐS áp dụng hiệu quả'],
+      ['Tham gia coi/chấm thi, trực kỹ thuật kỳ thi trực tuyến, báo cáo và công tác chung', 'Báo cáo kết quả môn học, xác nhận hoàn thành nhiệm vụ hội đồng thi']
+    )
+  },
+  {
+    id:'SUB_VL', code:'VL', name:'Vật lí', group:'SUBJECT', dept:'Vật lí - Hóa học', jobCode:'CMNV 01/GD-THPT', vtvlGroup:'GV',
+    desc:'Giảng dạy Vật lí, thí nghiệm thực hành, STEM & ôn thi',
+    tasks: makeSubjectTasks('VL', 'Vật lí',
+      ['Giảng dạy môn Vật lí và chuyên đề học tập theo TKB, gắn lý thuyết với thực nghiệm', 'Đủ tiết thực dạy; sổ đầu bài điện tử; bài dạy đáp ứng yêu cầu cần đạt'],
+      ['Soạn KHBD, tổ chức các tiết thí nghiệm thực hành Vật lí và bảo đảm an toàn thiết bị điện/quang', 'Bộ KHBD, phiếu thực hành thí nghiệm, sổ mượn – trả thiết bị phòng bộ môn'],
+      ['Lập kế hoạch dạy học, xây dựng ma trận/đề kiểm tra thực hành – trắc nghiệm và cập nhật điểm', 'KH cá nhân, hồ sơ kiểm tra định kỳ, phân tích phổ điểm môn Vật lí'],
+      ['Phụ đạo HS chưa đạt, ôn tập tốt nghiệp THPT, bồi dưỡng HSG Vật lí & hướng dẫn dự án KHKT/STEM', 'Danh sách bồi dưỡng/phụ đạo, sản phẩm STEM/KHKT, kết quả thi khảo sát'],
+      ['Tham gia SHCM nghiên cứu bài học, bồi dưỡng chuyên môn và làm/cải tiến đồ dùng thí nghiệm', 'Biên bản SHCM, thiết bị tự làm/học liệu dùng chung, minh chứng bồi dưỡng'],
+      ['Ứng dụng mô phỏng thí nghiệm ảo (PhET/3D), phân tích dữ liệu số và viết sáng kiến dạy học Vật lí', 'Bài giảng tích hợp mô phỏng ảo, học liệu số, SKKN hoặc chuyên đề đổi mới'],
+      ['Tham gia kỳ thi, tuyển sinh, kiểm tra nội bộ, báo cáo định kỳ và nhiệm vụ phát sinh', 'Biên bản hội đồng, báo cáo chuyên môn nộp đúng thời hạn']
+    )
+  },
+  {
+    id:'SUB_HH', code:'HH', name:'Hóa học', group:'SUBJECT', dept:'Vật lí - Hóa học', jobCode:'CMNV 01/GD-THPT', vtvlGroup:'GV',
+    desc:'Giảng dạy Hóa học, thực hành thí nghiệm an toàn & ôn thi',
+    tasks: makeSubjectTasks('HH', 'Hóa học',
+      ['Giảng dạy môn Hóa học và chuyên đề học tập theo phân công, đúng tiến độ chương trình', 'Số tiết thực dạy đủ TKB; bài dạy bảo đảm tính khoa học và thực tiễn'],
+      ['Xây dựng KHBD, tổ chức thí nghiệm Hóa học theo quy định và quản lý an toàn hóa chất/dụng cụ', 'Bộ KHBD, phiếu thí nghiệm, sổ theo dõi sử dụng hóa chất – thiết bị an toàn'],
+      ['Lập kế hoạch dạy học cá nhân, biên soạn đề kiểm tra chuẩn cấu trúc mới và phân tích kết quả', 'KH môn học, ma trận – đề kiểm tra – đáp án, dữ liệu điểm cập nhật đúng hạn'],
+      ['Hỗ trợ HS chưa đạt yêu cầu, ôn thi Tốt nghiệp THPT, bồi dưỡng HSG Hóa học & NCKH kỹ thuật', 'Hồ sơ ôn tập/bồi dưỡng, bài khảo sát đánh giá sự tiến bộ của HS'],
+      ['Tham gia SHCM, dự giờ, bồi dưỡng thường xuyên và bảo quản, đề xuất bổ sung hóa chất thí nghiệm', 'Biên bản SHCM, danh mục đề xuất thiết bị/hóa chất, sản phẩm vận dụng bồi dưỡng'],
+      ['Ứng dụng thí nghiệm ảo, video phản ứng hóa học, học liệu tương tác số và viết SKKN', 'Kho video/mô phỏng Hóa học, bài giảng số hóa, SKKN áp dụng tại tổ'],
+      ['Tham gia coi/chấm thi, công tác hội đồng, báo cáo và các nhiệm vụ chung của trường', 'Xác nhận tham gia hội đồng thi, báo cáo tổng kết bộ môn đúng hạn']
+    )
+  },
+  {
+    id:'SUB_SH', code:'SH', name:'Sinh học', group:'SUBJECT', dept:'Sinh - Công nghệ - TD - QPAN', jobCode:'CMNV 01/GD-THPT', vtvlGroup:'GV',
+    desc:'Giảng dạy Sinh học, thực hành mẫu vật, giáo dục môi trường & STEM',
+    tasks: makeSubjectTasks('SH', 'Sinh học',
+      ['Giảng dạy môn Sinh học và chuyên đề học tập theo TKB, phát triển năng lực khoa học tự nhiên', 'Đủ số tiết thực dạy trên sổ đầu bài điện tử; chất lượng giảng dạy đạt chỉ tiêu'],
+      ['Xây dựng KHBD, tổ chức bài thực hành quan sát kính hiển vi/mẫu vật và hoạt động STEM Sinh học', 'Bộ KHBD, phiếu hướng dẫn thực hành, sổ sử dụng phòng bộ môn Sinh học'],
+      ['Lập kế hoạch cá nhân, xây dựng công cụ đánh giá thường xuyên/định kỳ và theo dõi tiến bộ HS', 'KH dạy học, ma trận đề kiểm tra, sổ điểm điện tử và báo cáo phân tích điểm'],
+      ['Phụ đạo HS chưa đạt, ôn tập lớp 12, bồi dưỡng HSG Sinh học và hướng dẫn NCKH về sinh học/môi trường', 'Lịch phụ đạo/bồi dưỡng, đề tài KHKT dự thi, kết quả khảo sát tiến bộ'],
+      ['Tham gia SHCM nghiên cứu bài học, bồi dưỡng thường xuyên và bảo quản mẫu vật/thiết bị Sinh học', 'Biên bản SHCM, phiếu dự giờ, hồ sơ khai thác thiết bị dạy học an toàn'],
+      ['Số hóa tranh ảnh, mô hình 3D tế bào/di truyền, ứng dụng CNTT và viết sáng kiến kinh nghiệm', 'Kho học liệu số Sinh học, bài giảng e-Learning, SKKN được đánh giá'],
+      ['Tham gia hội đồng thi, công tác y tế/môi trường học đường, báo cáo và việc chung của trường', 'Báo cáo định kỳ, xác nhận hoàn thành nhiệm vụ hội đồng và công tác chung']
+    )
+  },
+  {
+    id:'SUB_CN', code:'CN', name:'Công nghệ', group:'SUBJECT', dept:'Sinh - Công nghệ - TD - QPAN', jobCode:'CMNV 01/GD-THPT', vtvlGroup:'GV',
+    desc:'Giảng dạy Công nghệ (Công nghiệp/Nông nghiệp), vẽ kỹ thuật, thực hành & STEM',
+    tasks: makeSubjectTasks('CN', 'Công nghệ',
+      ['Giảng dạy môn Công nghệ (Thiết kế & Công nghệ / Công nghệ Điện – Cơ khí / Nông nghiệp) và chuyên đề', 'Đủ số tiết theo TKB; bài dạy gắn thực tiễn sản xuất và hướng nghiệp kỹ thuật'],
+      ['Xây dựng KHBD, hướng dẫn bài tập vẽ kỹ thuật, lắp mạch điện/mô hình thực hành bảo đảm an toàn lao động', 'Bộ KHBD, bản vẽ/sản phẩm thực hành của HS, sổ mượn thiết bị thực hành'],
+      ['Lập kế hoạch dạy học cá nhân, thiết kế tiêu chí đánh giá sản phẩm thực hành (rubric) và cập nhật điểm', 'KH cá nhân, bộ đề kiểm tra/rubric chấm thực hành, sổ điểm điện tử đúng hạn'],
+      ['Tổ chức hoạt động STEM kỹ thuật, hướng nghiệp nghề công nghệ, hỗ trợ HS chưa đạt và ôn tập lớp 12', 'Sản phẩm STEM/dự án kỹ thuật, hồ sơ hướng dẫn NCKH kỹ thuật, danh sách hỗ trợ HS'],
+      ['Tham gia SHCM, bồi dưỡng kiến thức công nghệ mới và bảo quản thiết bị/mô hình phòng thực hành', 'Biên bản SHCM, nhật ký sử dụng – kiểm tra an toàn thiết bị, tài liệu chia sẻ tổ'],
+      ['Ứng dụng phần mềm mô phỏng mạch điện/CAD/phòng lab ảo 3D trong dạy học Công nghệ và viết SKKN', 'Bài giảng tích hợp mô phỏng 3D/Lab ảo, học liệu số hóa, SKKN đổi mới phương pháp'],
+      ['Tham gia coi/chấm thi, hội đồng KHKT, kiểm tra nội bộ, báo cáo và công tác chung của nhà trường', 'Báo cáo bộ môn, xác nhận tham gia hội đồng thi/chấm KHKT đúng tiến độ']
+    )
+  },
+  {
+    id:'SUB_GDTC', code:'GDTC', name:'Giáo dục thể chất', group:'SUBJECT', dept:'Sinh - Công nghệ - TD - QPAN', jobCode:'CMNV 01/GD-THPT', vtvlGroup:'GV',
+    desc:'Giảng dạy GDTC tự chọn, huấn luyện thể thao, Hội khỏe Phù Đổng & an toàn sân bãi',
+    tasks: makeSubjectTasks('GDTC', 'Giáo dục thể chất',
+      ['Giảng dạy môn Giáo dục thể chất (các môn thể thao tự chọn) theo TKB, bảo đảm đúng kỹ thuật & an toàn', 'Đủ tiết thực dạy trên sổ đầu bài; 100% giờ học bảo đảm an toàn tuyệt đối'],
+      ['Xây dựng KHBD, kiểm tra sân bãi/dụng cụ tập luyện trước giờ học và tổ chức tập thể dục giữa giờ/CLB', 'Bộ KHBD, sổ kiểm tra an toàn sân bãi – dụng cụ, lịch sinh hoạt CLB thể thao'],
+      ['Lập kế hoạch giảng dạy, tổ chức kiểm tra tiêu chuẩn rèn luyện thân thể và đánh giá xếp loại Đạt/Chưa đạt', 'KH cá nhân, bảng theo dõi thể lực HS, sổ điểm điện tử cập nhật đúng hạn'],
+      ['Huấn luyện đội tuyển thể thao dự Hội khỏe Phù Đổng/Giải thể thao cấp tỉnh và hỗ trợ HS miễn/giảm tập', 'Kế hoạch huấn luyện, danh sách VĐV, thành tích giải đấu và hồ sơ hỗ trợ HS'],
+      ['Tham gia SHCM, bồi dưỡng phương pháp huấn luyện/sơ cứu chấn thương và bảo quản dụng cụ TDTT', 'Biên bản SHCM, sổ kiểm kê dụng cụ thể thao, chứng nhận tập huấn chuyên môn'],
+      ['Ứng dụng video phân tích kỹ thuật động tác, ứng dụng theo dõi thể lực và đổi mới tổ chức trò chơi vận động', 'Kho video hướng dẫn kỹ thuật, sáng kiến đổi mới giờ học GDTC'],
+      ['Tổ chức giải thể thao học sinh nhân dịp lễ, tham gia công tác trật tự/hội đồng và báo cáo định kỳ', 'Kế hoạch/biên bản giải thể thao trường, báo cáo bộ môn đúng thời hạn']
+    )
+  },
+  {
+    id:'SUB_QPAN', code:'QPAN', name:'Giáo dục QPAN', group:'SUBJECT', dept:'Sinh - Công nghệ - TD - QPAN', jobCode:'CMNV 01/GD-THPT', vtvlGroup:'GV',
+    desc:'Giảng dạy GDQPAN, thực hành điều lệnh/thao trường, bảo quản mô hình học cụ',
+    tasks: makeSubjectTasks('QPAN', 'Giáo dục QPAN',
+      ['Giảng dạy môn Giáo dục Quốc phòng và An ninh theo chương trình quy định, đúng tác phong điều lệnh', 'Đủ tiết lý thuyết & thực hành theo TKB; sổ đầu bài điện tử đầy đủ'],
+      ['Soạn KHBD, tổ chức huấn luyện thực hành đội ngũ/tháo lắp súng mô hình/sơ cứu bảo đảm an toàn tuyệt đối', 'Bộ KHBD, giáo án thao trường, sổ quản lý – bàn giao mô hình học cụ QPAN'],
+      ['Lập kế hoạch giảng dạy, tổ chức kiểm tra lý thuyết – thực hành và cập nhật kết quả đánh giá HS', 'KH cá nhân, đề kiểm tra/phiếu chấm thực hành, sổ điểm điện tử đúng hạn'],
+      ['Huấn luyện đội tuyển dự Hội thao GDQPAN cấp tỉnh, tuyên truyền an ninh học đường & phòng cháy chữa cháy', 'Hồ sơ huấn luyện Hội thao, thành tích đạt được, biên bản tuyên truyền an ninh/PCCC'],
+      ['Tham gia SHCM, tập huấn giáo viên GDQPAN hàng năm và bảo dưỡng, kiểm kê vũ khí mô hình/học cụ', 'Chứng nhận tập huấn, biên bản kiểm kê kho học cụ QPAN an toàn'],
+      ['Ứng dụng mô phỏng kỹ thuật quân sự, học liệu số trực quan và cải tiến mô hình dạy học QPAN', 'Bài giảng điện tử tích hợp video/mô phỏng, sáng kiến cải tiến đồ dùng QPAN'],
+      ['Phối hợp công tác bảo vệ an ninh trật tự trường học, tổ chức lễ nghi và báo cáo định kỳ', 'Báo cáo kết quả môn học, xác nhận hoàn thành nhiệm vụ công tác chung']
+    )
+  },
+  {
+    id:'SUB_NV', code:'NV', name:'Ngữ văn', group:'SUBJECT', dept:'Ngữ Văn - Lịch sử', jobCode:'CMNV 01/GD-THPT', vtvlGroup:'GV',
+    desc:'Giảng dạy Ngữ văn, rèn đọc–viết–nói–nghe, chấm bài & ôn thi TN THPT',
+    tasks: makeSubjectTasks('NV', 'Ngữ văn',
+      ['Giảng dạy môn Ngữ văn và chuyên đề học tập theo CT GDPT 2018 (rèn kỹ năng đọc, viết, nói và nghe)', 'Đủ số tiết theo TKB; sổ đầu bài điện tử; bài dạy phát triển năng lực ngôn ngữ'],
+      ['Xây dựng KHBD, ngữ liệu mở ngoài SGK và hướng dẫn HS viết bài nghị luận văn học/xã hội', 'Bộ KHBD, tuyển tập ngữ liệu đọc hiểu, phiếu luyện viết của học sinh'],
+      ['Lập kế hoạch dạy học, xây dựng đề kiểm tra dùng ngữ liệu mới, chấm chữa chi tiết bài viết và nhập điểm', 'KH cá nhân, ma trận/đề/đáp án, bài chấm có nhận xét và sổ điểm điện tử đúng hạn'],
+      ['Phụ đạo HS chưa đạt kỹ năng viết, ôn tập tốt nghiệp THPT lớp 12 và bồi dưỡng đội tuyển HSG Ngữ văn', 'Hồ sơ ôn tập/bồi dưỡng, bài khảo sát theo đợt, kết quả tiến bộ của học sinh'],
+      ['Tham gia SHCM nghiên cứu bài học, dự giờ, bồi dưỡng thường xuyên và phối hợp hoạt động thư viện/văn hóa đọc', 'Biên bản SHCM, phiếu dự giờ, báo cáo hoạt động đọc sách/sân khấu hóa văn học'],
+      ['Ứng dụng công cụ số xây dựng kho ngữ liệu mở, bài giảng đa phương tiện và viết sáng kiến kinh nghiệm', 'Kho ngữ liệu số dùng chung, bài giảng tương tác, SKKN được tổ/trường công nhận'],
+      ['Tham gia coi/chấm thi, hội đồng chuyên môn, viết tin bài truyền thông nhà trường và công tác chung', 'Biên bản coi/chấm thi, báo cáo chất lượng bộ môn đúng thời hạn']
+    )
+  },
+  {
+    id:'SUB_LS', code:'LS', name:'Lịch sử', group:'SUBJECT', dept:'Ngữ Văn - Lịch sử', jobCode:'CMNV 01/GD-THPT', vtvlGroup:'GV',
+    desc:'Giảng dạy Lịch sử, tư liệu lịch sử, di sản Ninh Bình & ôn thi',
+    tasks: makeSubjectTasks('LS', 'Lịch sử',
+      ['Giảng dạy môn Lịch sử và chuyên đề học tập theo TKB, phát huy năng lực tìm hiểu & nhận thức lịch sử', 'Đủ tiết thực dạy trên sổ đầu bài điện tử; bài giảng chính xác về tư liệu'],
+      ['Xây dựng KHBD, sưu tầm hệ thống tư liệu/lược đồ lịch sử và lồng ghép giáo dục lịch sử địa phương Ninh Bình', 'Bộ KHBD, tập tư liệu – lược đồ – câu hỏi khai thác sử liệu'],
+      ['Lập kế hoạch cá nhân, xây dựng ma trận/đề kiểm tra cấu trúc mới và phân tích kết quả học tập HS', 'KH dạy học, bộ đề kiểm tra định kỳ, sổ điểm điện tử cập nhật đúng tiến độ'],
+      ['Phụ đạo HS chưa đạt, ôn tập tốt nghiệp THPT, bồi dưỡng HSG Lịch sử & tổ chức ngoại khóa tìm hiểu di sản', 'Hồ sơ ôn thi/bồi dưỡng, kế hoạch ngoại khóa/dự án di sản, kết quả khảo sát'],
+      ['Tham gia SHCM nghiên cứu bài học, bồi dưỡng thường xuyên và khai thác bản đồ/học liệu lịch sử', 'Biên bản SHCM, phiếu dự giờ, minh chứng bồi dưỡng và chia sẻ tài liệu tổ'],
+      ['Ứng dụng dòng thời gian số (Timeline), bản đồ tương tác, phim tư liệu và viết sáng kiến kinh nghiệm', 'Bài giảng điện tử trực quan, học liệu số hóa, SKKN đổi mới dạy học Lịch sử'],
+      ['Tham gia coi/chấm thi, tuyên truyền các ngày lễ lớn, kiểm tra nội bộ và công tác chung', 'Xác nhận hội đồng thi, báo cáo tổng kết chất lượng bộ môn đúng hạn']
+    )
+  },
+  {
+    id:'SUB_TA', code:'TA', name:'Tiếng Anh (Ngoại ngữ)', group:'SUBJECT', dept:'Ngoại ngữ - Địa lí - GDKTPL', jobCode:'CMNV 01/GD-THPT', vtvlGroup:'GV',
+    desc:'Giảng dạy Tiếng Anh 4 kỹ năng, CLB Tiếng Anh, ôn thi & chuẩn ngoại ngữ',
+    tasks: makeSubjectTasks('TA', 'Tiếng Anh',
+      ['Giảng dạy môn Tiếng Anh theo TKB, phát triển đồng đều 4 kỹ năng Nghe – Nói – Đọc – Viết', 'Đủ số tiết thực dạy; sổ đầu bài điện tử; môi trường giao tiếp Tiếng Anh tích cực'],
+      ['Xây dựng KHBD, thiết kế phiếu bài tập kỹ năng và chuẩn bị thiết bị âm thanh/file nghe chuẩn', 'Bộ KHBD, bộ đề luyện 4 kỹ năng, kho audio/học liệu phục vụ giảng dạy'],
+      ['Lập kế hoạch cá nhân, ra đề kiểm tra đầy đủ kỹ năng (kể cả Nghe/Nói), chấm chữa và nhập điểm', 'KH dạy học, ma trận/đề kiểm tra, kết quả kiểm tra Nói – Nghe và sổ điểm điện tử'],
+      ['Phụ đạo HS mất gốc, ôn thi Tốt nghiệp THPT, bồi dưỡng HSG Tiếng Anh và tổ chức CLB Tiếng Anh trường', 'Lịch phụ đạo/ôn thi, sinh hoạt CLB Tiếng Anh, kết quả khảo sát tiến bộ'],
+      ['Tham gia SHCM, bồi dưỡng nâng cao năng lực ngoại ngữ/phương pháp giảng dạy và dự giờ đồng nghiệp', 'Biên bản SHCM, chứng chỉ/xác nhận bồi dưỡng, tài liệu giảng dạy chia sẻ tổ'],
+      ['Ứng dụng nền tảng học Tiếng Anh số (Quizizz, Kahoot, AI luyện phát âm/viết) và viết SKKN', 'Bộ câu hỏi/học liệu tương tác trực tuyến, SKKN ứng dụng CNTT trong dạy Ngoại ngữ'],
+      ['Tham gia coi/chấm thi, hoạt động giao lưu/hội thi hùng biện Tiếng Anh và công tác chung của trường', 'Biên bản hội đồng thi, báo cáo chuyên môn nộp đúng thời hạn']
+    )
+  },
+  {
+    id:'SUB_DL', code:'DL', name:'Địa lí', group:'SUBJECT', dept:'Ngoại ngữ - Địa lí - GDKTPL', jobCode:'CMNV 01/GD-THPT', vtvlGroup:'GV',
+    desc:'Giảng dạy Địa lí, kỹ năng bản đồ/Atlat/biểu đồ số liệu & ôn thi',
+    tasks: makeSubjectTasks('DL', 'Địa lí',
+      ['Giảng dạy môn Địa lí và chuyên đề học tập theo TKB, rèn kỹ năng đọc bản đồ, biểu đồ và xử lý số liệu', 'Đủ số tiết thực dạy trên sổ đầu bài điện tử; bài dạy cập nhật số liệu kinh tế – xã hội'],
+      ['Soạn KHBD, hệ thống bài tập thực hành nhận xét bảng số liệu, vẽ biểu đồ và khai thác Atlat Địa lí', 'Bộ KHBD, bộ phiếu thực hành Địa lí và bảng số liệu cập nhật mới'],
+      ['Lập kế hoạch dạy học cá nhân, biên soạn ma trận/đề kiểm tra đúng cấu trúc mới và cập nhật điểm', 'KH cá nhân, hồ sơ đề kiểm tra định kỳ, sổ điểm điện tử đúng hạn'],
+      ['Phụ đạo HS chưa đạt, ôn tập tốt nghiệp THPT lớp 12 và bồi dưỡng đội tuyển HSG Địa lí', 'Hồ sơ ôn tập/bồi dưỡng, bài khảo sát đánh giá mức độ tiến bộ của học sinh'],
+      ['Tham gia SHCM nghiên cứu bài học, bồi dưỡng thường xuyên và khai thác bản đồ/quả địa cầu/thiết bị', 'Biên bản SHCM, sổ mượn thiết bị dạy học, sản phẩm vận dụng bồi dưỡng'],
+      ['Ứng dụng bản đồ số GIS/Google Earth, biểu đồ tương tác trực tuyến và viết sáng kiến kinh nghiệm', 'Bài giảng tích hợp bản đồ số, học liệu số dùng chung, SKKN được công nhận'],
+      ['Tham gia coi/chấm thi, hoạt động giáo dục môi trường – biến đổi khí hậu, báo cáo và công tác chung', 'Báo cáo chất lượng môn học, xác nhận hoàn thành nhiệm vụ hội đồng']
+    )
+  },
+  {
+    id:'SUB_KTPL', code:'KTPL', name:'GD Kinh tế & Pháp luật', group:'SUBJECT', dept:'Ngoại ngữ - Địa lí - GDKTPL', jobCode:'CMNV 01/GD-THPT', vtvlGroup:'GV',
+    desc:'Giảng dạy GDKTPL, xử lý tình huống pháp luật/tài chính, tuyên truyền pháp luật',
+    tasks: makeSubjectTasks('KTPL', 'GDKTPL',
+      ['Giảng dạy môn Giáo dục Kinh tế và Pháp luật và chuyên đề học tập theo CT GDPT 2018', 'Đủ số tiết theo TKB; bài dạy gắn tình huống kinh tế – pháp luật thực tiễn'],
+      ['Xây dựng KHBD, bộ tình huống pháp luật/kỹ năng quản lý tài chính cá nhân và câu hỏi trắc nghiệm mới', 'Bộ KHBD, tuyển tập tình huống thực tiễn và ngân hàng câu hỏi GDKTPL'],
+      ['Lập kế hoạch dạy học, xây dựng đề kiểm tra định kỳ/dự án học tập và cập nhật sổ điểm điện tử', 'KH cá nhân, ma trận/đề kiểm tra/rubric dự án, bảng phân tích điểm số'],
+      ['Ôn tập tốt nghiệp THPT, bồi dưỡng HSG GDKTPL, hỗ trợ HS chưa đạt và tuyên truyền phổ biến pháp luật', 'Hồ sơ ôn tập/bồi dưỡng, biên bản/tài liệu tuyên truyền pháp luật (ATGT, phòng chống bạo lực)'],
+      ['Tham gia SHCM, cập nhật văn bản pháp luật mới, dự giờ và bồi dưỡng thường xuyên', 'Biên bản SHCM, tài liệu cập nhật luật mới, minh chứng vận dụng bồi dưỡng'],
+      ['Ứng dụng CNTT thiết kế tình huống tương tác, phiên tòa giả định số và viết sáng kiến kinh nghiệm', 'Học liệu số, video tình huống pháp luật, SKKN áp dụng tại tổ'],
+      ['Tham gia coi/chấm thi, ban tuyên truyền pháp luật nhà trường, báo cáo và công tác chung', 'Báo cáo chuyên môn, xác nhận tham gia hội đồng và công tác chung']
+    )
+  },
+  {
+    id:'SUB_HDTN', code:'HDTN', name:'HĐTN-HN & GD Địa phương', group:'SUBJECT', dept:'', jobCode:'CMNV 01/GD-THPT', vtvlGroup:'GV',
+    desc:'Tổ chức Hoạt động trải nghiệm, hướng nghiệp và Nội dung GD địa phương Ninh Bình',
+    tasks: makeSubjectTasks('HDTN', 'HĐTN-HN & GDĐP',
+      ['Tổ chức giảng dạy/điều hành các chủ đề Hoạt động trải nghiệm, hướng nghiệp và GD địa phương Ninh Bình', 'Đủ số tiết sinh hoạt theo chủ đề/lớp trên sổ đầu bài và kế hoạch nhà trường'],
+      ['Xây dựng kịch bản hoạt động trải nghiệm, phiếu hướng nghiệp và tài liệu tìm hiểu di sản Ninh Bình', 'Bộ kế hoạch/kịch bản chủ đề, phiếu khảo sát sở thích nghề nghiệp của HS'],
+      ['Lập kế hoạch cá nhân, tổ chức đánh giá thường xuyên/định kỳ bằng sản phẩm trải nghiệm (Đạt/Chưa đạt)', 'KH hoạt động, hồ sơ sản phẩm của HS, kết quả đánh giá cập nhật sổ điểm'],
+      ['Tư vấn hướng nghiệp – chọn tổ hợp/ngành nghề, phối hợp Đoàn trường và phụ huynh tổ chức sự kiện', 'Biên bản tư vấn/sự kiện hướng nghiệp, xác nhận phối hợp tổ chức hoạt động'],
+      ['Tham gia SHCM liên môn, bồi dưỡng kỹ năng tổ chức hoạt động trải nghiệm và khai thác cơ sở vật chất', 'Biên bản SHCM, kế hoạch sử dụng hội trường/thiết bị an toàn, sản phẩm vận dụng'],
+      ['Ứng dụng công cụ khảo sát số, thiết kế truyền thông sự kiện/học liệu số về địa phương và viết SKKN', 'Biểu mẫu khảo sát trực tuyến, bộ học liệu số GDĐP Ninh Bình, SKKN'],
+      ['Phối hợp tổng kết phong trào, kiểm tra nội bộ, báo cáo định kỳ và nhiệm vụ phát sinh', 'Báo cáo tổng kết hoạt động trải nghiệm, xác nhận hoàn thành nhiệm vụ']
+    )
+  },
+
+  // === 3 VỊ TRÍ HÀNH CHÍNH VĂN PHÒNG: VĂN THƯ — THỦ QUỸ — KẾ TOÁN ===
+  {
+    id:'OFF_VANTHU', code:'VT', name:'Văn thư', group:'OFFICE', dept:'Văn phòng', jobCode:'VCHT14/GD-THPT', vtvlGroup:'NV_HT',
+    desc:'Tiếp nhận/phát hành văn bản NĐ 30, quản lý con dấu, lưu trữ hồ sơ & văn bản điện tử',
+    tasks: [
+      { axis:'T1', code:'VT.T1.1', name:'Tiếp nhận, đăng ký, trình duyệt, chuyển giao văn bản đến và kiểm tra thể thức, phát hành văn bản đi đúng Nghị định 30/2020/NĐ-CP', product:'100% văn bản đến/đi vào sổ đúng mã, đúng hạn và đúng thể thức NĐ 30', max:15 },
+      { axis:'T1', code:'VT.T1.2', name:'Quản lý, bảo quản và sử dụng con dấu, thiết bị chữ ký số cơ quan an toàn, đúng quy định và thẩm quyền', product:'Sổ quản lý sử dụng con dấu/chữ ký số; không để xảy ra sai sót đóng dấu', max:10 },
+      { axis:'T2', code:'VT.T2.1', name:'Lập danh mục hồ sơ cơ quan; thu nhận, phân loại, chỉnh lý, giao nộp và bảo quản hồ sơ lưu trữ tra cứu thuận tiện', product:'Danh mục hồ sơ năm học; biên bản giao nhận hồ sơ; kho lưu trữ khoa học', max:10 },
+      { axis:'T3', code:'VT.T3.1', name:'Thực hiện công tác hành chính – giáo vụ phối hợp, tiếp nhận yêu cầu và trả kết quả xác nhận cho CBGVNV, học sinh, phụ huynh', product:'Sổ tiếp nhận – trả kết quả hồ sơ, giấy xác nhận đúng hẹn, hài lòng', max:10 },
+      { axis:'T4', code:'VT.T4.1', name:'Phối hợp nghiệp vụ với các tổ chuyên môn; chuẩn bị tài liệu hội nghị; tham gia bồi dưỡng nghiệp vụ văn thư – lưu trữ', product:'Tài liệu họp, biên bản phối hợp, chứng nhận/sản phẩm vận dụng bồi dưỡng', max:10 },
+      { axis:'T5', code:'VT.T5.1', name:'Số hóa văn bản đi – đến, vận hành hệ thống quản lý văn bản điện tử (iOffice/VNPT) và cải tiến biểu mẫu hành chính', product:'100% văn bản được số hóa/cập nhật trên hệ thống QLVB; bộ mẫu chuẩn NĐ 30', max:8 },
+      { axis:'T6', code:'VT.T6.1', name:'Thống kê, báo cáo định kỳ công tác văn thư – lưu trữ; phục vụ kiểm tra nội bộ và xử lý công việc phát sinh', product:'Báo cáo thống kê văn bản đi/đến, biên bản kiểm tra hồ sơ và việc phát sinh', max:7 }
+    ]
+  },
+  {
+    id:'OFF_THUQUY', code:'TQ', name:'Thủ quỹ', group:'OFFICE', dept:'Văn phòng', jobCode:'VCHT13/GD-THPT', vtvlGroup:'NV_HT',
+    desc:'Thu–chi tiền mặt hợp lệ, ghi sổ quỹ hằng ngày, kiểm kê khớp sổ kế toán & an toàn quỹ',
+    tasks: [
+      { axis:'T1', code:'TQ.T1.1', name:'Thực hiện thu – chi tiền mặt đầy đủ, kịp thời, chính xác căn cứ phiếu thu, phiếu chi hợp lệ đã được Hiệu trưởng và Kế toán duyệt', product:'Chứng từ thu – chi có đủ chữ ký hợp lệ; không chi sai, không thất thoát', max:15 },
+      { axis:'T1', code:'TQ.T1.2', name:'Quản lý, bảo quản an toàn tuyệt đối tiền mặt, két sắt, biên lai thu tiền và chứng từ tại quỹ nhà trường', product:'Biên bản kiểm tra an toàn két quỹ; quản lý chặt chẽ phôi biên lai thu', max:10 },
+      { axis:'T2', code:'TQ.T2.1', name:'Ghi chép, khóa Sổ quỹ tiền mặt hằng ngày và định kỳ đối chiếu khớp đúng 100% giữa tồn quỹ thực tế với sổ Kế toán', product:'Sổ quỹ tiền mặt cập nhật hàng ngày; bảng đối chiếu khớp số dư với Kế toán', max:10 },
+      { axis:'T3', code:'TQ.T3.1', name:'Phối hợp thu đúng, thu đủ các khoản theo quy định; chi trả chế độ cho CBGVNV, học sinh nhanh chóng, minh bạch, chu đáo', product:'Danh sách ký nhận chi trả, phiếu thu đối soát, không có phản ánh tiêu cực', max:10 },
+      { axis:'T4', code:'TQ.T4.1', name:'Tham gia kiểm kê quỹ định kỳ/đột xuất; bồi dưỡng nghiệp vụ tài chính – thủ quỹ và chấp hành nghiêm Quy chế chi tiêu nội bộ', product:'Biên bản kiểm kê quỹ hàng tháng/quý/năm; hồ sơ bồi dưỡng nghiệp vụ', max:10 },
+      { axis:'T5', code:'TQ.T5.1', name:'Phối hợp triển khai thanh toán không dùng tiền mặt, đối soát giao dịch ngân hàng và số hóa sổ theo dõi thu – chi', product:'Bảng đối soát thu không dùng tiền mặt; file sổ quỹ điện tử đối chiếu nhanh', max:8 },
+      { axis:'T6', code:'TQ.T6.1', name:'Lập báo cáo tồn quỹ định kỳ; phối hợp thanh tra, kiểm tra tài chính, quyết toán năm và thực hiện nhiệm vụ phát sinh', product:'Báo cáo tồn quỹ định kỳ, biên bản phối hợp quyết toán và công việc phát sinh', max:7 }
+    ]
+  },
+  {
+    id:'OFF_KETOAN', code:'KT', name:'Kế toán', group:'OFFICE', dept:'Văn phòng', jobCode:'VCHT12/GD-THPT', vtvlGroup:'NV_HT',
+    desc:'Lập dự toán, hạch toán thu–chi, lương/chế độ, quản lý tài sản công, MISA/KBNN & quyết toán',
+    tasks: [
+      { axis:'T1', code:'KT.T1.1', name:'Lập dự toán ngân sách, kiểm soát tính hợp pháp/hợp lệ của chứng từ và hạch toán nghiệp vụ thu – chi đúng chế độ kế toán HCSN', product:'Dự toán ngân sách, chứng từ – sổ kế toán hạch toán chính xác, đúng mục lục NSNN', max:15 },
+      { axis:'T1', code:'KT.T1.2', name:'Tính và chi trả kịp thời, chính xác tiền lương, phụ cấp, BHXH, BHYT, thuế TNCN và chế độ chính sách cho CBGVNV, học sinh', product:'Bảng lương, bảng kê chế độ, hồ sơ nộp BHXH/thuế đúng kỳ hạn hàng tháng', max:10 },
+      { axis:'T2', code:'KT.T2.1', name:'Quản lý hệ thống sổ sách kế toán, đối chiếu số dư dự toán/tiền gửi với Kho bạc Nhà nước, Ngân hàng và lưu trữ chứng từ đầy đủ', product:'Bảng đối chiếu số liệu Kho bạc/Ngân hàng hàng quý; hồ sơ kế toán lưu chuẩn', max:10 },
+      { axis:'T3', code:'KT.T3.1', name:'Tham mưu xây dựng Quy chế chi tiêu nội bộ, thực hiện Ba công khai tài chính và hướng dẫn thủ tục thanh quyết toán cho các tổ/cá nhân', product:'Dự thảo Quy chế chi tiêu nội bộ; biểu công khai tài chính; hướng dẫn chứng từ', max:10 },
+      { axis:'T4', code:'KT.T4.1', name:'Quản lý sổ tài sản cố định, khấu hao/hao mòn, tham gia kiểm kê tài sản công cuối năm và bồi dưỡng cập nhật chế độ tài chính mới', product:'Sổ theo dõi tài sản công, biên bản kiểm kê cuối năm, chứng nhận bồi dưỡng', max:10 },
+      { axis:'T5', code:'KT.T5.1', name:'Vận hành hiệu quả phần mềm kế toán (MISA), Dịch vụ công trực tuyến Kho bạc Nhà nước, hóa đơn điện tử và thanh toán không tiền mặt', product:'100% giao dịch KBNN qua DVC trực tuyến; dữ liệu MISA sao lưu, hóa đơn điện tử', max:8 },
+      { axis:'T6', code:'KT.T6.1', name:'Lập báo cáo tài chính, báo cáo quyết toán ngân sách năm gửi Sở GD&ĐT/Cơ quan tài chính đúng hạn; phục vụ thanh tra, kiểm toán', product:'Báo cáo tài chính & quyết toán năm được thẩm định, phê duyệt đúng tiến độ', max:7 }
+    ]
+  },
+
+  // === 2 GÓI KIÊM NHIỆM BỔ SUNG ===
+  {
+    id:'EXT_GVCN', code:'GVCN', name:'Công tác Chủ nhiệm lớp', group:'EXTRA', dept:'', jobCode:'', vtvlGroup:'',
+    desc:'Quản lý lớp chủ nhiệm, học bạ điện tử, phối hợp CMHS & giáo dục nền nếp',
+    tasks: [
+      { axis:'T2', code:'CNL.T2', name:'Lập kế hoạch chủ nhiệm, cập nhật đầy đủ sổ chủ nhiệm, học bạ điện tử và đánh giá rèn luyện học sinh đúng hạn', product:'Kế hoạch chủ nhiệm; sổ chủ nhiệm & học bạ điện tử hoàn thiện 100%', max:4 },
+      { axis:'T3', code:'CNL.T3', name:'Quản lý nền nếp, tư vấn tâm lý, giáo dục đạo đức học sinh và tổ chức họp/phối hợp chặt chẽ với Cha mẹ học sinh', product:'Biên bản họp CMHS, sổ theo dõi nền nếp lớp, tỷ lệ duy trì sĩ số & hạnh kiểm tốt', max:6 },
+      { axis:'T6', code:'CNL.T6', name:'Phối hợp Đoàn trường, xử lý kịp thời tình huống phát sinh của lớp và báo cáo công tác chủ nhiệm định kỳ', product:'Báo cáo công tác chủ nhiệm theo tháng/học kỳ/năm học', max:3 }
+    ]
+  },
+  {
+    id:'EXT_ONHSG', code:'ON_HSG', name:'Ôn thi TN THPT / Bồi dưỡng HSG & KHKT', group:'EXTRA', dept:'', jobCode:'', vtvlGroup:'',
+    desc:'Ôn tập thi Tốt nghiệp THPT lớp 12, bồi dưỡng đội tuyển HSG tỉnh & hướng dẫn KHKT',
+    tasks: [
+      { axis:'T1', code:'ON.T1', name:'Xây dựng chuyên đề, bộ đề luyện tập chuyên sâu và giảng dạy ôn thi Tốt nghiệp THPT / bồi dưỡng đội tuyển HSG', product:'Hệ thống chuyên đề, bộ đề ôn luyện, sổ theo dõi đủ buổi dạy', max:6 },
+      { axis:'T3', code:'ON.T3', name:'Tổ chức thi thử, phân tích phổ điểm tiến bộ, kèm cặp nhóm HS mục tiêu và hướng dẫn dự án NCKH kỹ thuật', product:'Bảng phân tích tiến bộ qua các đợt khảo sát; kết quả thi TN THPT / giải HSG, KHKT', max:5 },
+      { axis:'T5', code:'ON.T5', name:'Số hóa ngân hàng câu hỏi ôn thi/chuyên đề HSG chia sẻ dùng chung trong tổ chuyên môn', product:'Kho đề ôn tập số hóa nộp về thư viện chuyên môn của tổ', max:3 }
+    ]
+  }
+];
+
 const JOB_CODES_22 = [
   ['Hiệu trưởng','VCQL 01/GD-THPT',''],['Giám đốc Trung tâm','','VCQL 01/GD-GDTX'],
   ['Phó Hiệu trưởng','VCQL 02/GD-THPT',''],['Phó Giám đốc Trung tâm','','VCQL 02/GD-GDTX'],
@@ -635,7 +921,7 @@ const JOB_CODES_22 = [
 // Exact 73 staff members of Trường THPT Gia Viễn B
 const RAW_STAFF_73 = [
   // Ban Giám hiệu (3)
-  [33,'Trần Văn Kiên','Nam','10/03/1974','Ban Giám hiệu','Hiệu trưởng','tranvankien.gvb@gmail.com','VCQL 01/GD-THPT','HIEU_TRUONG','BGH',true,'Email tạm do danh sách gốc để trống - có thể cập nhật'],
+  [33,'Trần Văn Kiên','Nam','10/03/1974','Ban Giám hiệu','Hiệu trưởng','gvb@gmail.com','VCQL 01/GD-THPT','HIEU_TRUONG','BGH',false,''],
   [31,'Phạm Quốc Khánh','Nam','15/12/1979','Ban Giám hiệu','Phó hiệu trưởng','phamquockhanh79.nb@gmail.com','VCQL 02/GD-THPT','PHO_HIEU_TRUONG','BGH',false,''],
   [68,'Nguyễn Tiên Tiến','Nam','08/06/1981','Ban Giám hiệu','Phó hiệu trưởng','tiengvb@gmail.com','VCQL 02/GD-THPT','PHO_HIEU_TRUONG','BGH',false,''],
   // Tổ Toán - Tin (14)
@@ -798,7 +1084,8 @@ function createCleanState() {
       partyNote: '',
       finalRank: 'NONE',
       specialCase: 'none',
-      accountLocked: false
+      accountLocked: false,
+      specialties: []
     })),
     evidences: [],
     customEvCats: [],
@@ -838,18 +1125,36 @@ function ensureDocMeta(s) {
   if (!Array.isArray(s.announcements)) s.announcements = [];
   if (!Array.isArray(s.auditLogs)) s.auditLogs = [];
   (s.subUnits || []).forEach(u => { if (typeof u.locked !== 'boolean') u.locked = false; });
+  let migrated = false;
   (s.staff || []).forEach(st => {
     if (!st.deptProposedRank) st.deptProposedRank = 'NONE';
     if (typeof st.deptNote !== 'string') st.deptNote = '';
     if (typeof st.accountLocked !== 'boolean') st.accountLocked = false;
+    if (!Array.isArray(st.specialties)) st.specialties = [];
+    // Tự động đồng bộ tài khoản Hiệu trưởng Trần Văn Kiên -> gvb@gmail.com (MK: 123456)
+    if ((st.id === 'st_33' || (st.role === 'HIEU_TRUONG' && st.name === 'Trần Văn Kiên')) && (!st.email || st.email.toLowerCase() === 'tranvankien.gvb@gmail.com')) {
+      st.email = 'gvb@gmail.com';
+      st.emailMissingInPdf = false;
+      if (st.note && st.note.includes('Email tạm')) st.note = '';
+      if (!st.password || !st.passwordChanged) st.password = '123456';
+      migrated = true;
+    }
   });
+  if (migrated) s._migratedPrincipal = true;
   return s;
 }
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return ensureDocMeta(JSON.parse(raw));
+    if (raw) {
+      const parsed = ensureDocMeta(JSON.parse(raw));
+      if (parsed._migratedPrincipal) {
+        delete parsed._migratedPrincipal;
+        saveState(parsed);
+      }
+      return parsed;
+    }
   } catch (e) {}
   const clean = createCleanState();
   saveState(clean);
@@ -1193,6 +1498,9 @@ function renderDashboard() {
           </button>
         ` : (currentUser.role === 'TO_TRUONG' || currentUser.role === 'TO_PHO') ? `
           <button onclick="switchTab('manage')" class="btn btn-primary">Quản lý Thành viên Tổ ${escHtml(currentUser.dept)}</button>
+          <button onclick="openTaskPresetModal('${currentUser.id}')" class="btn btn-outline">Cập nhật NV theo Môn / Vị trí</button>
+        ` : currentUser.role === 'VIEN_CHUC' ? `
+          <button onclick="openTaskPresetModal('${currentUser.id}')" class="btn btn-primary">Cập nhật Nhiệm vụ theo Môn học / Văn thư / Thủ quỹ / Kế toán</button>
         ` : ''}
       </div>
     </div>
@@ -1330,7 +1638,10 @@ function renderDirectory() {
               <td>${escHtml(s.gender)}</td>
               <td>${escHtml(s.dob)}</td>
               <td><span class="badge badge-info">${escHtml(s.dept)}</span></td>
-              <td>${escHtml(s.position)}</td>
+              <td>
+                <div>${escHtml(s.position)}</div>
+                ${(s.specialties && s.specialties.length) ? `<div class="mt-1 flex flex-wrap gap-1">${s.specialties.map(sp=>`<span class="badge badge-htxs" style="font-size:10px;">${escHtml(sp)}</span>`).join('')}</div>` : ''}
+              </td>
               <td class="font-semibold text-xs">${escHtml(s.jobCode)}</td>
               <td class="text-xs">${escHtml(s.email)}</td>
               <td>
@@ -1435,7 +1746,7 @@ function saveStaff(id) {
     state.staff.push({
       id:'st_'+Date.now(), ...data, password:'123456', passwordChanged:false, scoreA:0, kpiTasks:[],
       selfRank:'NONE', selfComment:'', meetingNote:'', deptProposedRank:'NONE', deptNote:'', partyNote:'',
-      finalRank:'NONE', specialCase:'none', accountLocked:false
+      finalRank:'NONE', specialCase:'none', accountLocked:false, specialties:[]
     });
     addAuditLog('Thêm nhân sự mới', name, `${dept} • ${email}`);
   }
@@ -1667,6 +1978,7 @@ function renderKPI() {
   ui.kpiStaffId = st.id;
 
   const k = calcStaffKpi(st);
+  const totalAssignedB = round2(st.kpiTasks.reduce((a, t) => a + Number(t.max || 0), 0));
   const stSubUnit = state.subUnits.find(u => u.name === st.dept);
   const deptLocked = !!(stSubUnit && stSubUnit.locked);
   const canEdit = !state.periodLocked && (
@@ -1694,13 +2006,19 @@ function renderKPI() {
     <div class="card mb-4" style="background:var(--primary); color:#fff;">
       <div class="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <span class="badge badge-warn">${st.jobCode} • ${VTVL_GROUP_LABELS[st.vtvlGroup]}</span>
-          <h3 class="text-lg font-bold mt-1">${st.name} — ${st.position} (${st.dept})</h3>
-          <div class="text-xs mt-1" style="color:#bfdbfe;">Kỳ: <strong>${state.kpiPeriod}</strong> • Tiêu chí chung A: <strong>${k.totalA.toFixed(2)}/30đ</strong> • 6 Trục B: <strong>${k.totalB.toFixed(2)}/70đ</strong> (KPI ${k.kpiB.toFixed(2)}%)</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge badge-warn">${escHtml(st.jobCode)} • ${VTVL_GROUP_LABELS[st.vtvlGroup]}</span>
+            ${(st.specialties && st.specialties.length) ? st.specialties.map(sp => `<span class="badge badge-htxs">📌 ${escHtml(sp)}</span>`).join('') : `<span class="badge badge-none">Chưa gắn môn học / vị trí</span>`}
+          </div>
+          <h3 class="text-lg font-bold mt-1">${escHtml(st.name)} — ${escHtml(st.position)} (${escHtml(st.dept)})</h3>
+          <div class="text-xs mt-1" style="color:#bfdbfe;">Kỳ: <strong>${state.kpiPeriod}</strong> • Tiêu chí chung A: <strong>${k.totalA.toFixed(2)}/30đ</strong> • 6 Trục B: <strong>${k.totalB.toFixed(2)}/70đ</strong> (Đã giao: ${totalAssignedB}/70đ • KPI ${k.kpiB.toFixed(2)}%)</div>
         </div>
-        <div class="text-right">
-          <div class="text-xs" style="color:#bfdbfe;">TỔNG ĐIỂM A + B</div>
-          <div style="font-size:28px;font-weight:800;color:#fde68a;">${k.grandTotal.toFixed(2)} / 100</div>
+        <div class="flex flex-wrap items-center gap-3">
+          ${canEdit ? `<button onclick="openTaskPresetModal('${st.id}')" class="btn btn-warn">📚 Cập nhật NV từ Môn học / Văn thư / Thủ quỹ / Kế toán</button>` : ''}
+          <div class="text-right">
+            <div class="text-xs" style="color:#bfdbfe;">TỔNG ĐIỂM A + B</div>
+            <div style="font-size:28px;font-weight:800;color:#fde68a;">${k.grandTotal.toFixed(2)} / 100</div>
+          </div>
         </div>
       </div>
     </div>
@@ -1718,17 +2036,21 @@ function renderKPI() {
         <table>
           <thead><tr><th>Trục</th><th>Nội dung &amp; Phạm vi kết quả (Phụ lục II)</th><th class="text-center">Tối đa</th><th class="text-center">Đã giao</th><th class="text-center">Điểm đạt</th><th class="text-center">KPI (%)</th><th class="text-center">Minh chứng</th></tr></thead>
           <tbody>
-            ${SIX_AXES.map(a => `
-              <tr>
-                <td class="font-bold text-primary">${a.id}</td>
-                <td><div class="font-semibold">${a.name}</div><div class="text-xs text-muted">${a.scopes[st.vtvlGroup]}</div></td>
-                <td class="text-center font-bold">${a.max}</td>
-                <td class="text-center">${k.axes[a.id].assigned.toFixed(2)}</td>
-                <td class="text-center font-bold text-success">${k.axes[a.id].achieved.toFixed(2)}</td>
-                <td class="text-center font-bold text-primary">${k.axes[a.id].pct.toFixed(2)}%</td>
-                <td class="text-center">${renderInlineEvBtn('STAFF', st.id, a.id, a.name)}</td>
-              </tr>
-            `).join('')}
+            ${SIX_AXES.map(a => {
+              const asg = k.axes[a.id].assigned;
+              const cls = asg === a.max ? 'text-success' : asg > a.max ? 'text-danger' : 'text-muted';
+              return `
+                <tr>
+                  <td class="font-bold text-primary">${a.id}</td>
+                  <td><div class="font-semibold">${a.name}</div><div class="text-xs text-muted">${a.scopes[st.vtvlGroup]}</div></td>
+                  <td class="text-center font-bold">${a.max}</td>
+                  <td class="text-center font-bold ${cls}">${asg.toFixed(2)}</td>
+                  <td class="text-center font-bold text-success">${k.axes[a.id].achieved.toFixed(2)}</td>
+                  <td class="text-center font-bold text-primary">${k.axes[a.id].pct.toFixed(2)}%</td>
+                  <td class="text-center">${renderInlineEvBtn('STAFF', st.id, a.id, a.name)}</td>
+                </tr>
+              `;
+            }).join('')}
           </tbody>
         </table>
       </div>
@@ -1736,31 +2058,49 @@ function renderKPI() {
 
     <div class="card">
       <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-        <h3 class="font-bold text-primary">Chi tiết Công việc &amp; Máy tính KPI (Phụ lục III)</h3>
-        <div class="flex gap-2">
-          ${canEdit ? `<button onclick="seed6AxesTasks('${st.id}')" class="btn btn-sm btn-warn">Nạp nhanh 6 nhiệm vụ mẫu</button>` : ''}
-          ${(currentUser.role === 'TO_TRUONG' && !state.periodLocked && !deptLocked) ? `<button onclick="batchSeedDeptKpi('${currentUser.dept}')" class="btn btn-sm btn-outline">Nạp 6 trục cho cả tổ</button>` : ''}
+        <div>
+          <h3 class="font-bold text-primary">Chi tiết Công việc &amp; Máy tính KPI (Phụ lục III)</h3>
+          <div class="text-xs text-muted">Tổng điểm đã giao: <strong class="${totalAssignedB===70?'text-success':totalAssignedB>70?'text-danger':'text-warn'}">${totalAssignedB.toFixed(2)} / 70 điểm</strong> (${st.kpiTasks.length} công việc)</div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          ${canEdit ? `<button onclick="openTaskPresetModal('${st.id}')" class="btn btn-sm btn-success">📚 Chọn từ DS Môn học / VT / TQ / KT</button>` : ''}
+          ${canEdit && st.kpiTasks.length > 0 && totalAssignedB !== 70 ? `<button onclick="balanceStaffKpiTo70('${st.id}')" class="btn btn-sm btn-outline" title="Tự động cân đối tỷ lệ điểm giao trong mỗi trục về đúng mức tối đa (tổng 70đ)">Cân bằng 70đ</button>` : ''}
+          ${canEdit ? `<button onclick="seed6AxesTasks('${st.id}')" class="btn btn-sm btn-warn">Nạp 6 trục chung</button>` : ''}
+          ${(currentUser.role === 'TO_TRUONG' && !state.periodLocked && !deptLocked) ? `<button onclick="batchSeedDeptKpi('${currentUser.dept}')" class="btn btn-sm btn-outline">Nạp 6 trục cả tổ</button>` : ''}
           ${canEdit ? `<button onclick="openAddKpiModal('${st.id}')" class="btn btn-sm btn-primary">+ Thêm công việc</button>` : ''}
         </div>
       </div>
-      ${st.kpiTasks.length === 0 ? `<div class="alert alert-info text-xs">Chưa có công việc KPI nào. Bấm <strong>"Nạp nhanh 6 nhiệm vụ mẫu theo 6 trục"</strong> để bắt đầu chấm nhanh.</div>` : `
+      ${st.kpiTasks.length === 0 ? `
+        <div class="alert alert-info text-xs">
+          Chưa có công việc KPI nào. Hãy bấm nút <strong>"📚 Chọn từ DS Môn học / VT / TQ / KT"</strong> để giáo viên chọn đúng môn học giảng dạy (Toán, Tin, Lý, Hóa, Sinh, Công nghệ, GDTC, GDQPAN, Văn, Sử, Anh, Địa, GDKTPL, HĐTN) hoặc nhân viên chọn vị trí <strong>Văn thư, Thủ quỹ, Kế toán</strong> và tự động nạp trọn bộ nhiệm vụ chuẩn 70 điểm!
+        </div>
+      ` : `
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Trục/Mã</th><th>Nhiệm vụ &amp; Sản phẩm</th><th class="text-center">Điểm giao</th><th class="text-center">SL (20%)</th><th class="text-center">CL (65%)</th><th class="text-center">TĐ (15%)</th><th class="text-center">KPI %</th><th class="text-center">Điểm đạt</th><th class="text-right">Chấm</th></tr></thead>
+            <thead><tr><th>Trục/Mã</th><th>Nhiệm vụ &amp; Sản phẩm</th><th class="text-center">Điểm giao</th><th class="text-center">SL (20%)</th><th class="text-center">CL (65%)</th><th class="text-center">TĐ (15%)</th><th class="text-center">KPI %</th><th class="text-center">Điểm đạt</th><th class="text-right">Thao tác</th></tr></thead>
             <tbody>
               ${st.kpiTasks.map(t => {
                 const kpiPct = round2(t.sl*0.2 + t.cl*0.65 + t.td*0.15);
                 return `
                   <tr>
-                    <td class="font-bold text-primary">${t.axis}<div class="text-xs text-muted">${t.code}</div></td>
-                    <td><div class="font-semibold">${t.name}</div><div class="text-xs text-muted">${t.product}</div></td>
+                    <td class="font-bold text-primary">
+                      ${escHtml(t.axis)}
+                      <div class="text-xs text-muted">${escHtml(t.code)}</div>
+                      ${t.sourceLabel ? `<span class="badge badge-info mt-1" style="font-size:10px;">${escHtml(t.sourceLabel)}</span>` : ''}
+                    </td>
+                    <td><div class="font-semibold">${escHtml(t.name)}</div><div class="text-xs text-muted">${escHtml(t.product)}</div></td>
                     <td class="text-center font-bold">${t.max}</td>
                     <td class="text-center">${t.sl}%</td>
                     <td class="text-center">${t.cl}%</td>
                     <td class="text-center">${t.td}%</td>
                     <td class="text-center font-bold text-primary">${kpiPct.toFixed(2)}%</td>
                     <td class="text-center font-bold text-success">${Number(t.achieved).toFixed(2)}</td>
-                    <td class="text-right" style="white-space:nowrap;">${renderInlineEvBtn('STAFF', st.id, t.axis, t.name, 'MC')} ${canEdit ? `<button onclick="openKpiCalcModal('${st.id}','${t.id}')" class="btn btn-sm btn-primary">Tính KPI</button>` : ''}</td>
+                    <td class="text-right" style="white-space:nowrap;">
+                      ${renderInlineEvBtn('STAFF', st.id, t.axis, t.name, 'MC')}
+                      ${canEdit ? `<button onclick="openKpiCalcModal('${st.id}','${t.id}')" class="btn btn-sm btn-primary">Tính KPI</button>` : ''}
+                      ${canEdit ? `<button onclick="openAddKpiModal('${st.id}','${t.id}')" class="btn btn-sm btn-outline">Sửa</button>` : ''}
+                      ${canEdit ? `<button onclick="deleteKpiTask('${st.id}','${t.id}')" class="btn btn-sm btn-danger">Xóa</button>` : ''}
+                    </td>
                   </tr>
                 `;
               }).join('')}
@@ -1777,33 +2117,81 @@ function seed6AxesTasks(sid) {
   const st = state.staff.find(x=>x.id===sid);
   st.kpiTasks = SIX_AXES.map((a,i) => ({
     id: 'kt_'+Date.now()+i, axis: a.id, code: `${a.id}.01`, name: a.name, product: a.scopes[st.vtvlGroup],
-    max: a.max, sl: 0, cl: 0, td: 0, achieved: 0
+    max: a.max, sl: 0, cl: 0, td: 0, achieved: 0, sourceLabel: ''
   }));
   saveState(); renderApp();
   showToast('Đã nạp 6 nhiệm vụ mẫu theo 6 trục (70 điểm)!', 'success');
 }
-function openAddKpiModal(sid) {
-  openModal('Thêm công việc KPI', `
+function openAddKpiModal(sid, tid = '') {
+  const st = state.staff.find(x=>x.id===sid);
+  const existing = tid ? st.kpiTasks.find(t=>t.id===tid) : null;
+  openModal(existing ? `Chỉnh sửa công việc KPI (${existing.code})` : 'Thêm công việc KPI', `
     <div class="grid grid-2 gap-3 text-xs">
-      <div><label class="font-bold">Trục</label><select id="ak-ax" class="select mt-1">${SIX_AXES.map(a=>`<option value="${a.id}">${a.id} (${a.max}đ)</option>`).join('')}</select></div>
-      <div><label class="font-bold">Điểm giao</label><input id="ak-max" type="number" step="0.5" value="5" class="input mt-1"></div>
-      <div style="grid-column:span 2;"><label class="font-bold">Nhiệm vụ *</label><input id="ak-name" class="input mt-1"></div>
-      <div style="grid-column:span 2;"><label class="font-bold">Sản phẩm đầu ra</label><input id="ak-prod" class="input mt-1"></div>
+      <div><label class="font-bold">Trục</label><select id="ak-ax" class="select mt-1">${SIX_AXES.map(a=>`<option value="${a.id}" ${existing && existing.axis===a.id?'selected':''}>${a.id} (${a.max}đ)</option>`).join('')}</select></div>
+      <div><label class="font-bold">Điểm giao</label><input id="ak-max" type="number" step="0.25" min="0.25" value="${existing ? existing.max : 5}" class="input mt-1"></div>
+      <div><label class="font-bold">Mã công việc</label><input id="ak-code" class="input mt-1" value="${escHtml(existing ? existing.code : 'CV.'+(st.kpiTasks.length+1))}"></div>
+      <div><label class="font-bold">Nhãn môn học / vị trí (tùy chọn)</label><input id="ak-src" class="input mt-1" placeholder="VD: Toán học, Văn thư..." value="${escHtml(existing ? (existing.sourceLabel||'') : '')}"></div>
+      <div style="grid-column:span 2;"><label class="font-bold">Nhiệm vụ *</label><input id="ak-name" class="input mt-1" value="${escHtml(existing ? existing.name : '')}"></div>
+      <div style="grid-column:span 2;"><label class="font-bold">Sản phẩm đầu ra</label><input id="ak-prod" class="input mt-1" value="${escHtml(existing ? existing.product : '')}"></div>
     </div>
-  `, `<button class="btn btn-outline" onclick="closeModal()">Hủy</button><button class="btn btn-primary" onclick="saveAddKpi('${sid}')">Lưu</button>`);
+  `, `<button class="btn btn-outline" onclick="closeModal()">Hủy</button><button class="btn btn-primary" onclick="saveAddKpi('${sid}','${tid}')">Lưu</button>`);
 }
-function saveAddKpi(sid) {
+function saveAddKpi(sid, tid = '') {
   const name = document.getElementById('ak-name').value.trim();
   if (!name) return showToast('Vui lòng nhập tên nhiệm vụ!', 'error');
   const st = state.staff.find(x=>x.id===sid);
-  st.kpiTasks.push({ id:'kt_'+Date.now(), axis:document.getElementById('ak-ax').value, code:'CV.'+(st.kpiTasks.length+1), name, product:document.getElementById('ak-prod').value, max:Number(document.getElementById('ak-max').value)||1, sl:0, cl:0, td:0, achieved:0 });
+  const axis = document.getElementById('ak-ax').value;
+  const max = Math.max(0.25, Number(document.getElementById('ak-max').value)||1);
+  const code = document.getElementById('ak-code').value.trim() || ('CV.'+(st.kpiTasks.length+1));
+  const product = document.getElementById('ak-prod').value.trim();
+  const sourceLabel = document.getElementById('ak-src').value.trim();
+
+  if (tid) {
+    const t = st.kpiTasks.find(x=>x.id===tid);
+    if (t) {
+      t.axis = axis; t.max = max; t.code = code; t.name = name; t.product = product; t.sourceLabel = sourceLabel;
+      t.achieved = round2(t.max * (t.sl*0.2 + t.cl*0.65 + t.td*0.15) / 100);
+    }
+  } else {
+    st.kpiTasks.push({ id:'kt_'+Date.now(), axis, code, name, product, max, sl:0, cl:0, td:0, achieved:0, sourceLabel });
+  }
   saveState(); closeModal(); renderApp();
+  showToast(tid ? 'Đã cập nhật công việc KPI!' : 'Đã thêm công việc KPI!', 'success');
+}
+function deleteKpiTask(sid, tid) {
+  const st = state.staff.find(x=>x.id===sid);
+  if (!st) return;
+  st.kpiTasks = st.kpiTasks.filter(t=>t.id!==tid);
+  saveState(); renderApp();
+  showToast('Đã xóa công việc KPI.', 'warn');
+}
+function balanceStaffKpiTo70(sid) {
+  const st = state.staff.find(x=>x.id===sid);
+  if (!st || !st.kpiTasks.length) return;
+  SIX_AXES.forEach(a => {
+    const list = st.kpiTasks.filter(t => t.axis === a.id);
+    if (!list.length) return;
+    const sum = list.reduce((acc, t) => acc + Number(t.max || 0), 0);
+    let running = 0;
+    list.forEach((t, idx) => {
+      if (idx === list.length - 1) {
+        t.max = Math.max(0.25, round2(a.max - running));
+      } else {
+        const share = sum > 0 ? round2((Number(t.max || 0) / sum) * a.max) : round2(a.max / list.length);
+        t.max = Math.max(0.25, share);
+        running = round2(running + t.max);
+      }
+      t.achieved = round2(t.max * (t.sl*0.2 + t.cl*0.65 + t.td*0.15) / 100);
+    });
+  });
+  saveState(); renderApp();
+  showToast('Đã tự động cân đối điểm giao của các trục có nhiệm vụ theo khung chuẩn 70đ!', 'success');
 }
 function openKpiCalcModal(sid, tid) {
   const st = state.staff.find(x=>x.id===sid);
   const t = st.kpiTasks.find(x=>x.id===tid);
   openModal(`Máy tính KPI: ${t.axis} - ${t.code} (${t.max}đ)`, `
-    <p class="font-semibold mb-3">${t.name}</p>
+    <p class="font-semibold mb-3">${escHtml(t.name)}</p>
     <div class="grid grid-3 gap-3 text-xs">
       <div><label class="font-bold">Số lượng (20%)</label><input id="kc-sl" type="number" min="0" max="100" step="0.01" class="input mt-1" value="${t.sl}" oninput="prevKpi(${t.max})"></div>
       <div><label class="font-bold">Chất lượng (65%)</label><input id="kc-cl" type="number" min="0" max="100" step="0.01" class="input mt-1" value="${t.cl}" oninput="prevKpi(${t.max})"></div>
@@ -1921,7 +2309,11 @@ function renderRanking() {
               <tr>
                 <td>${s.stt}</td>
                 <td><div class="font-bold text-primary">${escHtml(s.name)}</div><div class="text-xs text-muted">${escHtml(s.dept)}</div></td>
-                <td class="text-xs">${escHtml(s.position)}<div class="text-muted">${escHtml(s.jobCode)}</div></td>
+                <td class="text-xs">
+                  <div>${escHtml(s.position)}</div>
+                  <div class="text-muted">${escHtml(s.jobCode)}</div>
+                  ${(s.specialties && s.specialties.length) ? `<div class="mt-1 flex flex-wrap gap-1">${s.specialties.map(sp=>`<span class="badge badge-htxs" style="font-size:10px;">${escHtml(sp)}</span>`).join('')}</div>` : ''}
+                </td>
                 <td class="text-center font-bold">${k.grandTotal.toFixed(2)}</td>
                 <td class="text-center">${badge(s.selfRank)}</td>
                 <td class="text-center">${badge(s.deptProposedRank || 'NONE')}</td>
@@ -2464,7 +2856,7 @@ function buildBM1Html(sid) {
     ${pHeaderND30('PHIẾU ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC', `Năm học ${state.academicYear}`, 'Biểu mẫu 1 — HD 10/HD-SGDĐT')}
     <p class="nd30-p-noindent"><strong>Họ và tên:</strong> ${escHtml(s.name)} &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Giới tính:</strong> ${escHtml(s.gender)} &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Ngày sinh:</strong> ${escHtml(s.dob)}</p>
     <p class="nd30-p-noindent"><strong>Chức vụ:</strong> ${escHtml(s.position)} &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Đơn vị công tác:</strong> ${s.dept === 'Ban Giám hiệu' ? 'Ban Giám hiệu' : 'Tổ ' + escHtml(s.dept)}</p>
-    <p class="nd30-p-noindent"><strong>Mã vị trí việc làm:</strong> ${escHtml(s.jobCode)} (${VTVL_GROUP_LABELS[s.vtvlGroup]})</p>
+    <p class="nd30-p-noindent"><strong>Mã vị trí việc làm:</strong> ${escHtml(s.jobCode)} (${VTVL_GROUP_LABELS[s.vtvlGroup]})${(s.specialties && s.specialties.length) ? ` &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Môn / Nhiệm vụ đảm nhiệm:</strong> ${escHtml(s.specialties.join(', '))}` : ''}</p>
 
     <div class="nd30-section-head">I. KẾT QUẢ CHẤM ĐIỂM ĐÁNH GIÁ (THANG 100 ĐIỂM)</div>
     <table class="nd30-table">
@@ -4023,6 +4415,7 @@ function renderDeptManageView(deptName, isDrillFromPrincipal) {
                   <div class="progress-track mt-1"><div class="progress-fill ${ready>=80?'good':ready>=40?'warn':''}" style="width:${ready}%;"></div></div>
                 </td>
                 <td class="text-right" style="white-space:nowrap;">
+                  ${canManage ? `<button onclick="openTaskPresetModal('${s.id}')" class="btn btn-sm btn-success" title="Cập nhật nhiệm vụ từ danh sách Môn học / Văn thư / Thủ quỹ / Kế toán">NV Môn/VT</button>` : ''}
                   <button onclick="ui.kpiDept='${escHtml(s.dept)}';ui.kpiStaffId='${s.id}';switchTab('kpi')" class="btn btn-sm btn-outline" title="Xem & chấm KPI 6 trục">KPI</button>
                   ${(isHT || isTT) ? `<button onclick="openRankModal('${s.id}')" class="btn btn-sm btn-primary">${isHT?'Xếp loại':'Đánh giá / ĐX'}</button>` : ''}
                   ${canRowEdit ? `<button onclick="openEditStaffModal('${s.id}')" class="btn btn-sm btn-outline">Sửa</button>` : ''}
@@ -4750,6 +5143,345 @@ function exportCSV_AuditLogs() {
   });
   downloadFile('\uFEFF' + rows.map(r => r.join(',')).join('\n'), `NhatKy_QuanTri_GVB_${state.academicYear}.csv`, 'text/csv;charset=utf-8;');
   showToast('Đã xuất file Excel Nhật ký quản trị!', 'success');
+}
+
+
+// =========================================================================
+// 16. MODULE CẬP NHẬT NHIỆM VỤ TỪ DANH SÁCH MÔN HỌC; VĂN THƯ, THỦ QUỸ, KẾ TOÁN
+// =========================================================================
+let _tpState = {
+  staffId: '',
+  groupTab: 'SUBJECT',
+  selectedIds: [],
+  draftTasks: [],
+  mode: 'replace',
+  syncProfile: true,
+  syncJobCode: false
+};
+
+function canEditStaffTasks(st) {
+  if (!currentUser || !st || state.periodLocked) return false;
+  if (currentUser.role === 'HIEU_TRUONG') return true;
+  const su = state.subUnits.find(u => u.name === st.dept);
+  if (su && su.locked) return false;
+  if (currentUser.id === st.id) return true;
+  if (currentUser.role === 'TO_TRUONG' && currentUser.dept === st.dept) return true;
+  return false;
+}
+
+function openTaskPresetModal(sid) {
+  const st = state.staff.find(x => x.id === sid);
+  if (!st) return;
+  if (!canEditStaffTasks(st)) {
+    return showToast(state.periodLocked ? 'Kỳ đánh giá đã khóa!' : 'Bạn không có quyền cập nhật nhiệm vụ cho nhân sự này!', 'error');
+  }
+
+  const isOffice = st.dept === 'Văn phòng' || st.vtvlGroup === 'NV_HT';
+  _tpState.staffId = sid;
+  _tpState.groupTab = isOffice ? 'OFFICE' : 'SUBJECT';
+  _tpState.mode = 'replace';
+  _tpState.syncProfile = true;
+  _tpState.syncJobCode = isOffice;
+
+  // Auto pre-select matching existing specialties if saved
+  const matched = [];
+  (st.specialties || []).forEach(sp => {
+    const found = TASK_PRESET_CATALOG.find(p => p.name === sp);
+    if (found) matched.push(found.id);
+  });
+  _tpState.selectedIds = matched;
+  rebuildPresetDraftTasks();
+  renderTaskPresetModal();
+}
+
+function rebuildPresetDraftTasks() {
+  const rows = [];
+  _tpState.selectedIds.forEach(pid => {
+    const p = TASK_PRESET_CATALOG.find(x => x.id === pid);
+    if (!p) return;
+    p.tasks.forEach((t, idx) => {
+      rows.push({
+        uid: `${pid}_${idx}`,
+        presetId: pid,
+        sourceLabel: p.name,
+        checked: true,
+        axis: t.axis,
+        code: t.code,
+        name: t.name,
+        product: t.product,
+        max: Number(t.max)
+      });
+    });
+  });
+  _tpState.draftTasks = rows;
+}
+
+function togglePresetChip(pid) {
+  const idx = _tpState.selectedIds.indexOf(pid);
+  if (idx >= 0) {
+    _tpState.selectedIds.splice(idx, 1);
+  } else {
+    _tpState.selectedIds.push(pid);
+    const p = TASK_PRESET_CATALOG.find(x => x.id === pid);
+    if (p && p.group === 'OFFICE') _tpState.syncJobCode = true;
+  }
+  rebuildPresetDraftTasks();
+  renderTaskPresetModal();
+}
+
+function switchPresetGroupTab(grp) {
+  _tpState.groupTab = grp;
+  renderTaskPresetModal();
+}
+
+function toggleAllDraftTasks(checked) {
+  _tpState.draftTasks.forEach(r => r.checked = checked);
+  renderTaskPresetModal();
+}
+
+function balanceDraftTasksTo70() {
+  const active = _tpState.draftTasks.filter(r => r.checked);
+  if (!active.length) return showToast('Vui lòng chọn ít nhất 1 nhiệm vụ trước khi cân bằng!', 'warn');
+  SIX_AXES.forEach(a => {
+    const list = active.filter(r => r.axis === a.id);
+    if (!list.length) return;
+    const sum = list.reduce((acc, r) => acc + Number(r.max || 0), 0);
+    let running = 0;
+    list.forEach((r, idx) => {
+      if (idx === list.length - 1) {
+        r.max = Math.max(0.25, round2(a.max - running));
+      } else {
+        const share = sum > 0 ? round2((Number(r.max || 0) / sum) * a.max) : round2(a.max / list.length);
+        r.max = Math.max(0.25, share);
+        running = round2(running + r.max);
+      }
+    });
+  });
+  renderTaskPresetModal();
+  showToast('Đã tự động cân đối điểm giao các nhiệm vụ đã chọn về khung 70đ!', 'success');
+}
+
+function updDraftTaskField(uid, field, value) {
+  const r = _tpState.draftTasks.find(x => x.uid === uid);
+  if (!r) return;
+  if (field === 'checked') r.checked = !!value;
+  else if (field === 'max') r.max = Math.max(0.25, Number(value) || 0.25);
+  else r[field] = value;
+  updatePresetSummaryBar();
+}
+
+function updatePresetSummaryBar() {
+  const bar = document.getElementById('tp-axis-summary');
+  const cntEl = document.getElementById('tp-selected-cnt');
+  if (!bar) return;
+  const active = _tpState.draftTasks.filter(r => r.checked);
+  let total = 0;
+  const pills = SIX_AXES.map(a => {
+    const sum = round2(active.filter(r => r.axis === a.id).reduce((acc, r) => acc + Number(r.max || 0), 0));
+    total = round2(total + sum);
+    const cls = sum === a.max ? 'ok' : sum > a.max ? 'over' : sum > 0 ? 'under' : '';
+    return `<span class="axis-pill ${cls}">${a.id}: ${sum}/${a.max}đ</span>`;
+  }).join('');
+  const totCls = total === 70 ? 'ok' : total > 70 ? 'over' : total > 0 ? 'under' : '';
+  bar.innerHTML = `${pills}<span class="axis-pill ${totCls}" style="margin-left:auto;">TỔNG CHỌN: ${total.toFixed(2)} / 70đ</span>`;
+  if (cntEl) cntEl.textContent = `${active.length} / ${_tpState.draftTasks.length} nhiệm vụ`;
+}
+
+function renderTaskPresetModal() {
+  const st = state.staff.find(x => x.id === _tpState.staffId);
+  if (!st) return;
+
+  const groupItems = TASK_PRESET_CATALOG.filter(p => p.group === _tpState.groupTab);
+  // Sort so items matching staff's department appear first
+  const sortedItems = [...groupItems].sort((a, b) => {
+    const aMatch = a.dept && a.dept === st.dept ? 1 : 0;
+    const bMatch = b.dept && b.dept === st.dept ? 1 : 0;
+    return bMatch - aMatch;
+  });
+
+  const selectedLabels = _tpState.selectedIds.map(id => {
+    const p = TASK_PRESET_CATALOG.find(x => x.id === id);
+    return p ? p.name : '';
+  }).filter(Boolean);
+
+  const hasOfficeSelected = _tpState.selectedIds.some(id => {
+    const p = TASK_PRESET_CATALOG.find(x => x.id === id);
+    return p && p.group === 'OFFICE';
+  });
+
+  const body = `
+    <div class="alert alert-info text-xs mb-3">
+      <strong>Nhân sự:</strong> ${escHtml(st.name)} — ${escHtml(st.position)} (<strong>${escHtml(st.dept)}</strong> • ${escHtml(st.jobCode)})
+      <div class="mt-1">Chọn <strong>Môn học giảng dạy</strong> hoặc vị trí <strong>Văn thư, Thủ quỹ, Kế toán</strong> (có thể chọn nhiều mục nếu dạy liên môn hoặc kiêm nhiệm) để nạp tự động bộ nhiệm vụ 6 trục.</div>
+    </div>
+
+    <!-- Step 1: Select Preset Category & Chips -->
+    <div class="mb-3">
+      <div class="pill-bar mb-2">
+        <button type="button" class="pill ${_tpState.groupTab==='SUBJECT'?'active':''}" onclick="switchPresetGroupTab('SUBJECT')">📘 Môn học THPT (14)</button>
+        <button type="button" class="pill ${_tpState.groupTab==='OFFICE'?'active':''}" onclick="switchPresetGroupTab('OFFICE')">🗂️ Văn thư • Thủ quỹ • Kế toán (3)</button>
+        <button type="button" class="pill ${_tpState.groupTab==='EXTRA'?'active':''}" onclick="switchPresetGroupTab('EXTRA')">⭐ Kiêm nhiệm bổ sung (2)</button>
+      </div>
+
+      <div class="preset-grid">
+        ${sortedItems.map(p => {
+          const isSel = _tpState.selectedIds.includes(p.id);
+          const isSug = p.dept && p.dept === st.dept;
+          return `
+            <button type="button" onclick="togglePresetChip('${p.id}')" class="preset-chip ${isSel?'selected':''} ${isSug?'suggested':''}">
+              <div class="flex items-center justify-between gap-1 w-full">
+                <span class="font-bold text-primary text-xs">${isSel ? '☑ ' : '☐ '}${escHtml(p.name)}</span>
+                ${isSug ? `<span class="badge badge-warn" style="font-size:9.5px;padding:1px 5px;">Đúng tổ</span>` : ''}
+              </div>
+              <div class="text-muted" style="font-size:11px;line-height:1.3;">${escHtml(p.desc)}</div>
+              <div class="mt-1 flex items-center justify-between text-xs">
+                <span class="badge badge-info" style="font-size:10px;">${p.tasks.length} nhiệm vụ</span>
+                ${p.jobCode ? `<span class="text-muted" style="font-size:10px;">${escHtml(p.jobCode)}</span>` : ''}
+              </div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    ${selectedLabels.length > 0 ? `
+      <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div><strong>Đang chọn (${selectedLabels.length}):</strong> ${selectedLabels.map(l => `<span class="badge badge-htxs">${escHtml(l)}</span>`).join(' ')}</div>
+        <div class="flex flex-wrap gap-1">
+          <button type="button" onclick="toggleAllDraftTasks(true)" class="btn btn-sm btn-outline">Chọn tất cả</button>
+          <button type="button" onclick="toggleAllDraftTasks(false)" class="btn btn-sm btn-outline">Bỏ chọn</button>
+          <button type="button" onclick="balanceDraftTasksTo70()" class="btn btn-sm btn-warn">Cân bằng đúng 70đ</button>
+        </div>
+      </div>
+
+      <div id="tp-axis-summary" class="axis-pill-bar mb-2"></div>
+
+      <div class="table-wrap mb-3" style="max-height:300px;overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:36px;" class="text-center">Chọn</th>
+              <th style="width:82px;">Trục</th>
+              <th>Nội dung nhiệm vụ &amp; Sản phẩm đầu ra (có thể sửa trực tiếp)</th>
+              <th style="width:92px;" class="text-center">Điểm giao</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${_tpState.draftTasks.map(r => `
+              <tr>
+                <td class="text-center"><input type="checkbox" ${r.checked?'checked':''} onchange="updDraftTaskField('${r.uid}','checked',this.checked)"></td>
+                <td>
+                  <select class="select" style="padding:4px 6px;font-size:12px;" onchange="updDraftTaskField('${r.uid}','axis',this.value)">
+                    ${SIX_AXES.map(a => `<option value="${a.id}" ${r.axis===a.id?'selected':''}>${a.id}</option>`).join('')}
+                  </select>
+                  <div class="text-muted mt-1" style="font-size:10px;">${escHtml(r.sourceLabel)}</div>
+                </td>
+                <td>
+                  <input class="input" style="padding:5px 8px;font-size:12px;font-weight:600;" value="${escHtml(r.name)}" oninput="updDraftTaskField('${r.uid}','name',this.value)">
+                  <input class="input mt-1" style="padding:4px 8px;font-size:11.5px;color:#475569;" placeholder="Sản phẩm đầu ra..." value="${escHtml(r.product)}" oninput="updDraftTaskField('${r.uid}','product',this.value)">
+                </td>
+                <td class="text-center">
+                  <input type="number" step="0.25" min="0.25" class="input text-center font-bold" style="padding:5px 6px;font-size:12px;" value="${r.max}" oninput="updDraftTaskField('${r.uid}','max',this.value)">
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Apply options -->
+      <div class="card" style="padding:11px;background:#f8fafc;">
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-3">
+            <strong>Chế độ cập nhật:</strong>
+            <label class="flex items-center gap-1 font-semibold"><input type="radio" name="tp-mode" value="replace" ${_tpState.mode==='replace'?'checked':''} onchange="_tpState.mode='replace'"> Thay thế bộ nhiệm vụ hiện tại (${st.kpiTasks.length} CV)</label>
+            <label class="flex items-center gap-1 font-semibold"><input type="radio" name="tp-mode" value="append" ${_tpState.mode==='append'?'checked':''} onchange="_tpState.mode='append'"> Bổ sung thêm vào danh sách hiện có</label>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="flex items-center gap-1"><input type="checkbox" ${_tpState.syncProfile?'checked':''} onchange="_tpState.syncProfile=this.checked"> Lưu Môn / Vị trí vào hồ sơ</label>
+            ${hasOfficeSelected ? `<label class="flex items-center gap-1 text-primary font-semibold"><input type="checkbox" ${_tpState.syncJobCode?'checked':''} onchange="_tpState.syncJobCode=this.checked"> Cập nhật Mã VTVL (VT/TQ/KT)</label>` : ''}
+          </div>
+        </div>
+      </div>
+    ` : `
+      <div class="alert alert-warn text-xs">
+        Hãy bấm chọn ít nhất 1 <strong>Môn học</strong> hoặc vị trí <strong>Văn thư / Thủ quỹ / Kế toán</strong> ở danh sách phía trên để xem và tùy chỉnh bộ nhiệm vụ chuẩn 6 trục!
+      </div>
+    `}
+  `;
+
+  const footer = `
+    <span id="tp-selected-cnt" class="text-xs text-muted" style="margin-right:auto;align-self:center;"></span>
+    <button class="btn btn-outline" onclick="closeModal()">Hủy</button>
+    <button class="btn btn-primary" onclick="applyTaskPresets()" ${_tpState.draftTasks.length===0?'disabled':''}>Cập nhật nhiệm vụ vào KPI</button>
+  `;
+
+  openModal(`Cập nhật nhiệm vụ theo Môn học / Văn thư / Thủ quỹ / Kế toán — ${st.name}`, body, footer, true);
+  if (selectedLabels.length > 0) updatePresetSummaryBar();
+}
+
+function applyTaskPresets() {
+  const st = state.staff.find(x => x.id === _tpState.staffId);
+  if (!st || !canEditStaffTasks(st)) return showToast('Không có quyền cập nhật nhiệm vụ!', 'error');
+
+  const chosen = _tpState.draftTasks.filter(r => r.checked && (r.name || '').trim());
+  if (!chosen.length) return showToast('Vui lòng chọn ít nhất 1 nhiệm vụ!', 'error');
+
+  const newTasks = chosen.map((r, idx) => ({
+    id: 'kt_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random()*999),
+    axis: r.axis,
+    code: r.code,
+    name: r.name.trim(),
+    product: (r.product || '').trim(),
+    max: round2(Math.max(0.25, Number(r.max) || 1)),
+    sl: 0, cl: 0, td: 0, achieved: 0,
+    sourceLabel: r.sourceLabel
+  }));
+
+  if (_tpState.mode === 'replace') {
+    st.kpiTasks = newTasks;
+  } else {
+    st.kpiTasks = [...st.kpiTasks, ...newTasks];
+  }
+
+  const chosenPresetNames = _tpState.selectedIds
+    .map(id => TASK_PRESET_CATALOG.find(p => p.id === id))
+    .filter(Boolean)
+    .map(p => p.name);
+
+  if (_tpState.syncProfile) {
+    if (_tpState.mode === 'replace') {
+      st.specialties = [...new Set(chosenPresetNames)];
+    } else {
+      st.specialties = [...new Set([...(st.specialties || []), ...chosenPresetNames])];
+    }
+  }
+
+  if (_tpState.syncJobCode) {
+    const officePreset = _tpState.selectedIds
+      .map(id => TASK_PRESET_CATALOG.find(p => p.id === id))
+      .find(p => p && p.group === 'OFFICE');
+    if (officePreset && officePreset.jobCode) {
+      st.jobCode = officePreset.jobCode;
+      if (st.role === 'VIEN_CHUC') {
+        st.vtvlGroup = 'NV_HT';
+        st.position = officePreset.name;
+      }
+    }
+  }
+
+  addAuditLog(
+    'Cập nhật NV theo Môn/Vị trí',
+    st.name,
+    `${_tpState.mode === 'replace' ? 'Thay thế' : 'Bổ sung'} ${newTasks.length} nhiệm vụ (${chosenPresetNames.join(', ')})`
+  );
+  saveState();
+  closeModal();
+  ui.kpiStaffId = st.id;
+  ui.kpiDept = st.dept;
+  if (ui.tab === 'dashboard') ui.tab = 'kpi';
+  renderApp();
+  showToast(`Đã cập nhật ${newTasks.length} nhiệm vụ (${chosenPresetNames.join(', ')}) cho ${st.name}!`, 'success');
 }
 
 </script>
