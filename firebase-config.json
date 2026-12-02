@@ -1,0 +1,10 @@
+{
+  "apiKey": "AIzaSyDLkgKzXel3Db83e7Z-c2UxUDEJuMmlTvY",
+  "authDomain": "gvbtdkt.firebaseapp.com",
+  "databaseURL": "https://gvbtdkt-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "projectId": "gvbtdkt",
+  "storageBucket": "gvbtdkt.firebasestorage.app",
+  "messagingSenderId": "107036355225",
+  "appId": "1:107036355225:web:91940d9dc1de69543ca608",
+  "backendType": "rtdb"
+}
